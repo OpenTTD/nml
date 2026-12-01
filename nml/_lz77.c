@@ -15,7 +15,7 @@
 
 /**
  * @file
- * Cython accelerator module.
+ * Compiled lz77 module to accelerate computation.
  *
  * Loaded by lz77.py if available, to replace the universal python code if possible.
  */
