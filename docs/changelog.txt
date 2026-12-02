@@ -435,7 +435,7 @@ Other Changes
 ------------------------------------------------------------------------
 -Add: New industry type limits of OpenTTD 1.6
 -Fix: [CF] Build the version which is asked to be built instead of tip
--Fix: Mark the cython acceleration module as optional.
+-Fix: Mark the compiled acceleration module as optional.
 -Fix #7641: Sort gender and case translation tables deterministically (matthijs)
 -Fix #7640: Use dashes, not hyphens in manpage (matthijs)
 -Fix: getbits
@@ -466,7 +466,7 @@ Other Changes
 - Feature: Improve speed by caching position during parsing.
 - Feature: Warn about usage of animation and semi-transparent colours, and add spriteset flags to enable/disable the checks. (issue #1085)
 - Feature: Improved error position reporting with templated real sprites. Closes #7001
-- Feature: Cython acceleration module for GRF compression.
+- Feature: Compiled acceleration module for GRF compression.
 - Change: Convert from Python2 to Python 3.2+
 - Change: At least check for isatty when using the funky colour codes in warning output (issue #5411)
 - Change: Do not store uncompressed sprites in the sprite cache.
