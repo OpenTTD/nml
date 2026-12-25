@@ -1,0 +1,36 @@
+grf {
+	grfid: "NML\44";
+	name: string(STR_REGRESSION_NAME);
+	desc: string(STR_REGRESSION_DESC);
+	version: 0;
+	min_compatible_version: 0;
+}
+
+switch(FEAT_INDUSTRIES, SELF, check_distance, industry_distance(15)) {
+	0 .. 0xC: return 44;
+	return 0x401;
+}
+
+switch(FEAT_INDUSTRIES, PARENT, check_town_zone, town_zone_0_radius_square < last_computed_result) {
+	1: check_distance;
+	return 42;
+}
+
+// Only has a default result, but check_town_zone reads the value it computes.
+switch(FEAT_INDUSTRIES, SELF, entry_point, var[0x8D, 0, 0xFFFF]) {
+	check_town_zone;
+}
+
+item (FEAT_INDUSTRIES, test_industry, 0) {
+	property {
+		substitute: INDUSTRYTYPE_POWER_PLANT;
+		name: string(STR_REGRESSION_NAME);
+		life_type: IND_LIFE_TYPE_PROCESSING;
+		cargo_types: [];
+		prob_map_gen: 0;
+	}
+
+	graphics {
+		location_check: entry_point;
+	}
+}

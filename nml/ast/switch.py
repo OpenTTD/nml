@@ -23,6 +23,20 @@ var_ranges = {"SELF": 0x89, "PARENT": 0x8A}
 switch_base_class = action2.make_sprite_group_class(False, True, True)
 
 
+def _reads_last_computed_result(expr):
+    """
+    Check whether an expression reads variable 0x1C (last_computed_result)
+    """
+    if isinstance(expr, expression.Variable):
+        if isinstance(expr.num, expression.ConstantNumeric) and expr.num.value == 0x1C:
+            return True
+    if isinstance(expr, expression.Expression):
+        return _reads_last_computed_result(list(vars(expr).values()))
+    if isinstance(expr, (list, tuple)):
+        return any(_reads_last_computed_result(value) for value in expr)
+    return False
+
+
 class Switch(switch_base_class):
     def __init__(self, param_list, body, pos):
         base_statement.BaseStatement.__init__(self, "switch-block", pos, False, False)
@@ -80,9 +94,28 @@ class Switch(switch_base_class):
         self.body.reduce_expressions(var_scope, [param_map])
         switch_base_class.pre_process(self)
 
+    def _result_needs_expr(self):
+        """
+        Check whether a switch reached from this one reads the value computed by this one.
+        In that case this switch can't be skipped.
+        """
+        results = [r.result.value for r in self.body.ranges]
+        if self.body.default:
+            results.append(self.body.default.value)
+        for result in results:
+            if isinstance(result, expression.SpriteGroupRef) and not result.is_procedure:
+                target = action2.resolve_spritegroup(result.name)
+                if isinstance(target, Switch) and _reads_last_computed_result(target.expr):
+                    return True
+        return False
+
     def optimise(self):
         if self.optimised:
             return self.optimised is not self
+
+        if self._result_needs_expr():
+            self.optimised = self
+            return False
 
         # Constant condition, pick the right result
         if isinstance(self.expr, expression.ConstantNumeric):
