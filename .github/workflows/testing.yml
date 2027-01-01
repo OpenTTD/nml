@@ -61,7 +61,7 @@ jobs:
 
   flake8:
     name: Flake8
-    uses: OpenTTD/actions/.github/workflows/rw-py-flake8.yml@v7
+    uses: OpenTTD/actions/.github/workflows/rw-py-flake8.yml@v8
     with:
       python-path: nml
 
